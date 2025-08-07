@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Bíblico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment: #f5e7d0;
+      --old-paper: #e8d9b5;
+      --ink-color: #3a2c1a;
+      --gold: #c9a227;
+      --red-earth: #8b4513;
+      --olive-green: #556b2f;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Merriweather', serif;
+      background: url('https://images.unsplash.com/photo-1605106702734-205df224ecce?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat fixed;
+      color: var(--ink-color);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: -1;
+    }
+
+    .container {
+      background: var(--parchment);
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 650px;
+      transition: var(--transition);
+      border: 12px solid transparent;
+      border-image: url('https://www.transparenttextures.com/patterns/old-map.png') 30 round;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(90deg, var(--gold), var(--red-earth), var(--olive-green), var(--gold));
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--red-earth);
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .level-selector {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .level-btn {
+      padding: 10px 20px;
+      border: 2px solid;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .easy {
+      background-color: #e8f5e9;
+      border-color: #81c784;
+      color: #2e7d32;
+    }
+
+    .medium {
+      background-color: #e3f2fd;
+      border-color: #64b5f6;
+      color: #1565c0;
+    }
+
+    .hard {
+      background-color: #ffebee;
+      border-color: #e57373;
+      color: #c62828;
+    }
+
+    .level-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .level-btn.active {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .question-container {
+      margin: 25px 0;
+      position: relative;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: var(--ink-color);
+      text-align: center;
+      line-height: 1.5;
+      padding: 0 10px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .options button {
+      padding: 14px 20px;
+      border: 2px solid var(--old-paper);
+      border-radius: 6px;
+      background-color: var(--old-paper);
+      color: var(--ink-color);
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      font-family: 'Merriweather', serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .options button:hover {
+      background-color: #e0cd9e;
+      border-color: #d5c38b;
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .options button:active {
+      transform: translateY(0);
+    }
+
+    .options button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .timer-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .timer {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--old-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--red-earth);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 10px rgba(201, 162, 39, 0.5);
+    }
+
+    .points-display {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      color: var(--red-earth);
+      font-weight: bold;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0;
+      transition: var(--transition);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(233, 221, 187, 0.8);
+      border: 1px solid var(--gold);
+    }
+
+    .result.show {
+      opacity: 1;
+    }
+
+    .correct {
+      color: #2e7d32;
+      border-color: #2e7d32;
+    }
+
+    .wrong {
+      color: #c62828;
+      border-color: #c62828;
+    }
+
+    .progress {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.95rem;
+      color: var(--red-earth);
+      font-style: italic;
+    }
+
+    .end-screen {
+      text-align: center;
+      padding: 20px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .end-screen h2 {
+      color: var(--red-earth);
+      margin-bottom: 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+    }
+
+    .score {
+      font-size: 1.3rem;
+      margin-bottom: 25px;
+      color: var(--ink-color);
+      font-weight: 700;
+    }
+
+    .score span {
+      color: var(--red-earth);
+      font-size: 1.5rem;
+    }
+
+    .message {
+      font-size: 1.1rem;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      padding: 0 20px;
+    }
+
+    .restart-btn {
+      background: linear-gradient(to right, var(--gold), var(--red-earth));
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 15px;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    .restart-btn:active {
+      transform: translateY(0);
+    }
+
+    .restart-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: rgba(255,255,255,0.2);
+      transform: rotate(30deg);
+      transition: var(--transition);
+    }
+
+    .restart-btn:hover::after {
+      left: 100%;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .question {
+        font-size: 1.15rem;
+        margin-bottom: 20px;
+      }
+
+      .options button {
+        padding: 12px 15px;
+        font-size: 1rem;
+      }
+
+      .timer {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
+      }
+
+      .level-selector {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Quiz Bíblico</h1>
+    
+    <div id="start-screen">
+      <div class="level-selector">
+        <button class="level-btn easy active" data-level="easy">Fácil</button>
+        <button class="level-btn medium" data-level="medium">Médio</button>
+        <button class="level-btn hard" data-level="hard">Difícil</button>
+      </div>
+      <button class="restart-btn" id="start-btn">Iniciar Quiz</button>
+    </div>
+    
+    <div id="quiz" class="hidden">
+      <div class="points-display" id="points">Pontos: 0</div>
+      <div class="progress" id="progress">Pergunta 1 de 10</div>
+      <div class="timer-container">
+        <div class="timer" id="timer">30</div>
+      </div>
+      <div class="question-container">
+        <div class="question" id="question">Carregando pergunta...</div>
+        <div class="options" id="options"></div>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    // Banco de perguntas por nível de dificuldade
+    const perguntasPorNivel = {
+      easy: [
+        {
+          pergunta: "Quem construiu a arca para escapar do dilúvio?",
+          opcoes: ["Moisés", "Abraão", "Noé", "Davi"],
+          resposta: "Noé"
+        },
+        {
+          pergunta: "Quantos discípulos Jesus teve?",
+          opcoes: ["10", "12", "7", "3"],
+          resposta: "12"
+        },
+        {
+          pergunta: "Qual foi o primeiro milagre de Jesus?",
+          opcoes: ["Curar um cego", "Andar sobre as águas", "Transformar água em vinho", "Ressuscitar Lázaro"],
+          resposta: "Transformar água em vinho"
+        },
+        {
+          pergunta: "Quem foi jogado na cova dos leões mas saiu ileso?",
+          opcoes: ["José", "Davi", "Daniel", "Paulo"],
+          resposta: "Daniel"
+        },
+        {
+          pergunta: "Qual destes não é um livro do Novo Testamento?",
+          opcoes: ["Atos", "Hebreus", "Ester", "Tiago"],
+          resposta: "Ester"
+        },
+        {
+          pergunta: "Quem foi o primeiro rei de Israel?",
+          opcoes: ["Davi", "Salomão", "Saul", "Josias"],
+          resposta: "Saul"
+        },
+        {
+          pergunta: "Quem traiu Jesus por 30 moedas de prata?",
+          opcoes: ["Pedro", "Judas", "Tomé", "Pilatos"],
+          resposta: "Judas"
+        },
+        {
+          pergunta: "Qual era o nome do irmão de Moisés?",
+          opcoes: ["José", "Aarão", "Jacó", "Isaque"],
+          resposta: "Aarão"
+        },
+        {
+          pergunta: "Quem foi a primeira mulher criada por Deus?",
+          opcoes: ["Sara", "Rebeca", "Eva", "Maria"],
+          resposta: "Eva"
+        },
+        {
+          pergunta: "Qual destes animais não estava na arca de Noé?",
+          opcoes: ["Elefante", "Leão", "Dinossauro", "Girafa"],
+          resposta: "Dinossauro"
+        }
+      ],
+      medium: [
+        {
+          pergunta: "Qual dessas cidades não foi destruída junto com Sodoma e Gomorra?",
+          opcoes: ["Adma", "Zeboim", "Zoar", "Bela"],
+          resposta: "Zoar"
+        },
+        {
+          pergunta: "Quem interpretou o sonho de Faraó sobre as vacas magras e gordas?",
+          opcoes: ["Moisés", "Daniel", "José", "Ezequiel"],
+          resposta: "José"
+        },
+        {
+          pergunta: "Qual destes não foi um juiz de Israel?",
+          opcoes: ["Gideão", "Sansão", "Samuel", "Eli"],
+          resposta: "Eli"
+        },
+        {
+          pergunta: "Quantos livros tem o Novo Testamento?",
+          opcoes: ["21", "27", "39", "66"],
+          resposta: "27"
+        },
+        {
+          pergunta: "Quem foi o pai de João Batista?",
+          opcoes: ["Zacarias", "Simeão", "Eli", "Joaquim"],
+          resposta: "Zacarias"
+        },
+        {
+          pergunta: "Qual apóstolo era coletor de impostos antes de seguir Jesus?",
+          opcoes: ["Pedro", "André", "Mateus", "Tomé"],
+          resposta: "Mateus"
+        },
+        {
+          pergunta: "Quem escreveu o livro de Apocalipse?",
+          opcoes: ["Paulo", "Pedro", "João", "Tiago"],
+          resposta: "João"
+        },
+        {
+          pergunta: "Qual destes não é um dom do Espírito Santo mencionado em 1 Coríntios 12?",
+          opcoes: ["Fé", "Cura", "Profecia", "Paciência"],
+          resposta: "Paciência"
+        },
+        {
+          pergunta: "Quem foi o profeta que enfrentou os profetas de Baal no Monte Carmelo?",
+          opcoes: ["Elias", "Eliseu", "Isaías", "Jeremias"],
+          resposta: "Elias"
+        },
+        {
+          pergunta: "Quantos anos tinha Josué quando morreu?",
+          opcoes: ["100", "110", "120", "130"],
+          resposta: "110"
+        }
+      ],
+      hard: [
+        {
+          pergunta: "Qual era o nome da esposa de Caim?",
+          opcoes: ["Ada", "Zilá", "A Bíblia não menciona", "Naamá"],
+          resposta: "A Bíblia não menciona"
+        },
+        {
+          pergunta: "Quantos anos viveu Matusalém?",
+          opcoes: ["777", "850", "930", "969"],
+          resposta: "969"
+        },
+        {
+          pergunta: "Qual rei de Judá começou a reinar com 8 anos de idade?",
+          opcoes: ["Josias", "Joás", "Acaz", "Manassés"],
+          resposta: "Josias"
+        },
+        {
+          pergunta: "Quem foi o sumo sacerdote quando Davi comeu os pães da proposição?",
+          opcoes: ["Abiatar", "Aimeleque", "Zadoque", "Eli"],
+          resposta: "Aimeleque"
+        },
+        {
+          pergunta: "Qual destes não é um dos nomes dos amigos de Jó?",
+          opcoes: ["Elifaz", "Bildade", "Zofar", "Naamá"],
+          resposta: "Naamá"
+        },
+        {
+          pergunta: "Quantos filhos teve Jacó?",
+          opcoes: ["10", "12", "13", "14"],
+          resposta: "12"
+        },
+        {
+          pergunta: "Qual profeta foi arrebatado ao céu em um redemoinho?",
+          opcoes: ["Elias", "Enoque", "Eliseu", "Jeremias"],
+          resposta: "Elias"
+        },
+        {
+          pergunta: "Quem foi o avô de Timóteo mencionado em 2 Timóteo 1:5?",
+          opcoes: ["Ló", "Lameque", "Loide", "Lucas"],
+          resposta: "Loide"
+        },
+        {
+          pergunta: "Qual destes não é um dos sete diaconos mencionados em Atos 6?",
+          opcoes: ["Filipe", "Estevão", "Nicanor", "Barnabé"],
+          resposta: "Barnabé"
+        },
+        {
+          pergunta: "Quantas vezes os israelitas deram voltas em Jericó antes das muralhas caírem?",
+          opcoes: ["7", "12", "13", "40"],
+          resposta: "13"
+        }
+      ]
+    };
+
+    // Pontos por nível de dificuldade
+    const pontosPorNivel = {
+      easy: 1,
+      medium: 2,
+      hard: 3
+    };
+
+    // Variáveis do jogo
+    let perguntasSelecionadas = [];
+    let nivelAtual = 'easy';
+    let indiceAtual = 0;
+    let pontuacao = 0;
+    let tempoRestante = 30;
+    let timerInterval;
+    let totalPerguntas = 10;
+
+    // Elementos DOM
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz');
+    const startBtn = document.getElementById('start-btn');
+    const levelBtns = document.querySelectorAll('.level-btn');
+    let questionElement = document.getElementById('question');
+    let optionsElement = document.getElementById('options');
+    let resultElement = document.getElementById('result');
+    let timerElement = document.getElementById('timer');
+    let progressElement = document.getElementById('progress');
+    let pointsElement = document.getElementById('points');
+
+    // Selecionar nível
+    levelBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        levelBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        nivelAtual = btn.dataset.level;
+      });
+    });
+
+    // Iniciar quiz
+    startBtn.addEventListener('click', iniciarQuiz);
+
+    function iniciarQuiz() {
+      // Selecionar perguntas do nível atual
+      perguntasSelecionadas = shuffleArray([...perguntasPorNivel[nivelAtual]]).slice(0, totalPerguntas);
+      
+      // Resetar variáveis
+      indiceAtual = 0;
+      pontuacao = 0;
+      
+      // Atualizar interface
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      pointsElement.textContent = `Pontos: 0 (Nível: ${nivelAtual.toUpperCase()})`;
+      
+      // Mostrar primeira pergunta
+      mostrarPergunta();
+    }
+
+    // Embaralhar array
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function iniciarTemporizador() {
+      clearInterval(timerInterval);
+      tempoRestante = 30;
+      timerElement.textContent = tempoRestante;
+      
+      timerInterval = setInterval(() => {
+        tempoRestante--;
+        timerElement.textContent = tempoRestante;
+        
+        if (tempoRestante <= 0) {
+          clearInterval(timerInterval);
+          tempoEsgotado();
+        }
+      }, 1000);
+    }
+
+    function tempoEsgotado() {
+      const correta = perguntasSelecionadas[indiceAtual].resposta;
+      
+      resultElement.textContent = `⏰ Tempo esgotado! A resposta correta é: ${correta}`;
+      resultElement.classList.add("wrong", "show");
+      
+      // Desabilitar todos os botões
+      const botoes = document.querySelectorAll('.options button');
+      botoes.forEach(botao => {
+        botao.disabled = true;
+        if (botao.textContent === correta) {
+          botao.style.borderColor = "#2e7d32";
+          botao.style.color = "#2e7d32";
+        }
+      });
+
+      proximaPergunta();
+    }
+
+    function mostrarPergunta() {
+      const perguntaAtual = perguntasSelecionadas[indiceAtual];
+      questionElement.textContent = perguntaAtual.pergunta;
+      progressElement.textContent = `Pergunta ${indiceAtual + 1} de ${totalPerguntas}`;
+
+      optionsElement.innerHTML = "";
+
+      // Embaralhar as opções
+      const opcoesEmbaralhadas = shuffleArray([...perguntaAtual.opcoes]);
+      
+      opcoesEmbaralhadas.forEach(opcao => {
+        const botao = document.createElement("button");
+        botao.textContent = opcao;
+        botao.onclick = () => verificarResposta(opcao);
+        optionsElement.appendChild(botao);
+      });
+
+      resultElement.textContent = "";
+      resultElement.className = "result";
+      
+      iniciarTemporizador();
+    }
+
+    function verificarResposta(opcaoSelecionada) {
+      clearInterval(timerInterval);
+      
+      const perguntaAtual = perguntasSelecionadas[indiceAtual];
+      const correta = perguntaAtual.resposta;
+
+      // Desabilitar todos os botões após a seleção
+      const botoes = document.querySelectorAll('.options button');
+      botoes.forEach(botao => {
+        botao.disabled = true;
+        if (botao.textContent === correta) {
+          botao.style.borderColor = "#2e7d32";
+          botao.style.color = "#2e7d32";
+        }
+      });
+
+      if (opcaoSelecionada === correta) {
+        resultElement.textContent = `✅ Resposta correta! +${pontosPorNivel[nivelAtual]} pontos`;
+        resultElement.classList.add("correct", "show");
+        pontuacao += pontosPorNivel[nivelAtual];
+        pointsElement.textContent = `Pontos: ${pontuacao} (Nível: ${nivelAtual.toUpperCase()})`;
+      } else {
+        resultElement.textContent = `❌ Resposta incorreta! A correta é: ${correta}`;
+        resultElement.classList.add("wrong", "show");
+      }
+
+      proximaPergunta();
+    }
+
+    function proximaPergunta() {
+      setTimeout(() => {
+        indiceAtual++;
+        if (indiceAtual < perguntasSelecionadas.length) {
+          mostrarPergunta();
+        } else {
+          mostrarResultadoFinal();
+        }
+      }, 2000);
+    }
+
+    function mostrarResultadoFinal() {
+      quizScreen.innerHTML = `
+        <div class="end-screen">
+          <h2>Fim do Quiz!</h2>
+          <div class="score">Sua pontuação: <span>${pontuacao}/${totalPerguntas * pontosPorNivel[nivelAtual]}</span></div>
+          <div class="message">${getMensagemFinal(pontuacao)}</div>
+          <button class="restart-btn" id="restart-btn">Tentar Novamente</button>
+        </div>
+      `;
+      
+      // Adicionar evento ao botão de reiniciar
+      document.getElementById('restart-btn').addEventListener('click', voltarParaInicio);
+    }
+
+    function getMensagemFinal(pontos) {
+      const maxPontos = totalPerguntas * pontosPorNivel[nivelAtual];
+      const porcentagem = (pontos / maxPontos) * 100;
+      
+      if (porcentagem >= 90) return "Excelente! Você é um verdadeiro estudioso das Escrituras Sagradas!";
+      if (porcentagem >= 70) return "Muito bom! Seu conhecimento bíblico é admirável!";
+      if (porcentagem >= 50) return "Bom resultado! Continue buscando sabedoria na Palavra!";
+      if (porcentagem >= 30) return "Não desanime! A Bíblia é fonte inesgotável de conhecimento!";
+      return "Que tal começar uma leitura diária da Bíblia? Ela transformará sua vida!";
+    }
+
+    function voltarParaInicio() {
+      // Limpar o intervalo do temporizador se existir
+      clearInterval(timerInterval);
+      
+      // Restaurar o conteúdo original do quizScreen
+      quizScreen.innerHTML = `
+        <div class="points-display" id="points">Pontos: 0</div>
+        <div class="progress" id="progress">Pergunta 1 de 10</div>
+        <div class="timer-container">
+          <div class="timer" id="timer">30</div>
+        </div>
+        <div class="question-container">
+          <div class="question" id="question">Carregando pergunta...</div>
+          <div class="options" id="options"></div>
+        </div>
+        <div class="result" id="result"></div>
+      `;
+      
+      // Atualizar referências dos elementos DOM
+      questionElement = document.getElementById('question');
+      optionsElement = document.getElementById('options');
+      resultElement = document.getElementById('result');
+      timerElement = document.getElementById('timer');
+      progressElement = document.getElementById('progress');
+      pointsElement = document.getElementById('points');
+      
+      // Mostrar tela inicial e esconder a tela do quiz
+      quizScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
